@@ -1,0 +1,49 @@
+services:
+  new-api:
+    image: calciumion/new-api:latest
+    container_name: tomeclaude-new-api
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3001:3000"
+    environment:
+      - TZ=America/Sao_Paulo
+      - REDIS_CONN_STRING=redis://redis:6379
+      - SESSION_SECRET=${SESSION_SECRET}
+      # Descomente a linha abaixo quando configurar o SQL_DSN do Supabase no .env:
+      # - SQL_DSN=${SQL_DSN}
+    volumes:
+      - ./data:/data
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - tomeclaude_net
+
+  redis:
+    image: redis:7-alpine
+    container_name: tomeclaude-redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    volumes:
+      - ./redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      - tomeclaude_net
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: tomeclaude-tunnel
+    restart: unless-stopped
+    command: tunnel --no-autoupdate --url http://new-api:3000
+    depends_on:
+      - new-api
+    networks:
+      - tomeclaude_net
+
+networks:
+  tomeclaude_net:
+    driver: bridge
