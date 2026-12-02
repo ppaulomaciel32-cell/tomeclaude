@@ -1,271 +1,502 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TomeClaude — API Claude no Brasil via Pix até 50% mais barata</title>
-  <meta name="description" content="Acesse Claude Haiku, Sonnet e Opus com pagamento em Pix, painel de consumo em tempo real e até 50% de economia frente ao dólar oficial." />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>TomeClaude® — Claude Fable 5.2, Opus 4.6 &amp; Codex no Seu Próprio Claude</title>
+
+  <meta name="description" content="Use Claude Fable 5.2, Opus 4.6 e Claude Codex direto no seu próprio aplicativo do Claude para editar vídeos com IA e criar projetos em escala, pagando em Reais no Pix.">
+
+  <!-- Google Fonts: Playfair Display & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="assets/css/style.css">
+  <style>
+    .tc-modal {
+      position: fixed; inset: 0; z-index: 9999;
+      background: rgba(23, 4, 8, 0.72); backdrop-filter: blur(8px);
+      display: grid; place-items: center; padding: 20px;
+    }
+    .tc-modal.hidden { display: none; }
+    .tc-modal-card {
+      position: relative; width: 100%; max-width: 480px;
+      background: #fff9f7; color: #2c0e16;
+      border: 1.5px solid rgba(206, 126, 114, 0.55);
+      border-radius: 22px; padding: 30px 26px;
+      box-shadow: 0 28px 60px rgba(44, 14, 22, 0.35);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .tc-modal-close {
+      position: absolute; top: 14px; right: 16px;
+      background: none; border: none; color: #6e424c;
+      font-size: 1.7rem; line-height: 1; cursor: pointer;
+    }
+    .tc-modal-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.75rem; font-weight: 500; margin-bottom: 6px;
+    }
+    .tc-modal-sub { color: #6e424c; font-size: 0.92rem; margin-bottom: 16px; }
+    .tc-pack-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+    .tc-pack-btn {
+      padding: 10px 8px; border-radius: 12px; border: 1.5px solid rgba(196, 18, 48, 0.22);
+      background: #faf0ec; color: #2c0e16; cursor: pointer; text-align: center;
+      font-size: 0.8rem; font-weight: 600; transition: 0.2s ease;
+    }
+    .tc-pack-btn strong { display: block; font-size: 0.98rem; color: #c41230; margin-top: 2px; }
+    .tc-pack-btn.active {
+      border-color: #c41230; background: linear-gradient(135deg, #cf1736 0%, #9b0922 100%); color: #fff;
+    }
+    .tc-pack-btn.active strong { color: #fff; }
+    .tc-pix-box {
+      background: #faf0ec; border: 1px solid rgba(206, 126, 114, 0.45);
+      border-radius: 14px; padding: 14px; margin-bottom: 16px;
+    }
+    .tc-pix-label { display: block; font-size: 0.78rem; color: #6e424c; margin-bottom: 6px; }
+    .tc-pix-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .tc-pix-row code { font-size: 0.95rem; font-weight: 700; color: #2c0e16; word-break: break-all; }
+    .tc-copy-btn {
+      padding: 7px 12px; border-radius: 9999px; border: 1px solid rgba(196, 18, 48, 0.35);
+      background: #fff; color: #960820; font-size: 0.78rem; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .tc-copy-msg { display: block; font-size: 0.78rem; color: #15803d; margin-top: 6px; min-height: 16px; }
+    .tc-wa-btn {
+      display: flex; justify-content: center; align-items: center; width: 100%;
+      padding: 14px 20px; border-radius: 9999px; text-decoration: none; font-weight: 700; font-size: 0.95rem;
+      background: linear-gradient(135deg, #cf1736 0%, #9b0922 100%); color: #fff9f7;
+      box-shadow: 0 8px 24px rgba(180, 14, 43, 0.28);
+    }
+  </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="container topbar-inner">
-      <a href="#" class="brand">
-        <span class="brand-badge">TC</span>
-        <span>TomeClaude</span>
+
+  <!-- Top Navigation Bar -->
+  <header class="site-header" id="siteHeader">
+    <div class="header-container">
+      <a href="#" class="brand-logo" aria-label="TomeClaude Home">
+        <span class="brand-name">TomeClaude<sup class="brand-reg">®</sup></span>
       </a>
-      <nav class="nav">
-        <a href="#calculadora">Calculadora</a>
-        <a href="#planos">Planos Pix</a>
-        <a href="#conectar">Como Conectar</a>
-        <a href="#faq">Dúvidas</a>
+
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mainNavigation" aria-label="Abrir menu">
+        <span></span><span></span><span></span>
+      </button>
+      <nav id="mainNavigation" aria-label="Navegação principal">
+        <ul class="main-nav">
+          <li><a href="#colecao" class="nav-link active">Motores IA</a></li>
+          <li><a href="#ritual" class="nav-link">O Fluxo</a></li>
+          <li><a href="#resultados" class="nav-link">Tokens Totais</a></li>
+          <li><a href="#maison" class="nav-link">Seu Claude</a></li>
+        </ul>
       </nav>
-      <a href="#planos" class="btn btn-sm btn-primary">Comprar Tokens</a>
+
+      <a href="#comprar" class="btn-nav-cta js-open-pix">
+        <span>Comprar Tokens</span>
+        <span class="arrow-box" aria-hidden="true">
+          <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6">
+            <rect x="2" y="2" width="12" height="12" rx="2.5" />
+            <path d="M6.5 9.5L10 6M10 6H7M10 6V9" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+      </a>
     </div>
   </header>
 
-  <main>
-    <section class="hero">
-      <div class="container hero-grid">
+  <!-- Unified Scroll-Choreographed Experience -->
+  <main class="scroll-experience" id="scrollExperience">
+    <div class="sticky-stage" id="stickyStage">
+
+      <!-- LAYER 1: HERO CONTENT & INFINITE SNAKE CAROUSEL -->
+      <div class="hero-layer" id="heroLayer">
         <div class="hero-copy">
-          <div class="pill">Pagamento via Pix · Sem cartão internacional · Sem IOF</div>
-          <h1>Use a API do <span class="accent">Claude</span> pagando até <span class="accent">50% menos</span> em Reais.</h1>
-          <p class="subtitle">
-            Ideal para <strong>Claude Code</strong>, <strong>Claude Desktop</strong>, <strong>Cursor</strong> e automações no <strong>n8n / WhatsApp</strong>.
-            Painel próprio com extrato em tempo real, controle de cota e ativação imediata após o Pix.
-          </p>
-          <div class="hero-actions">
-            <a href="#planos" class="btn btn-primary">Ver Pacotes Pix</a>
-            <a href="#calculadora" class="btn btn-ghost">Simular Economia</a>
+          <div class="hero-left">
+            <h1 class="hero-title">
+              <span class="title-line">Fable &amp; Opus</span>
+              <span class="title-line">rodando direto</span>
+              <span class="title-line italic-serif">no seu Claude.</span>
+            </h1>
           </div>
-          <div class="hero-metrics">
-            <div>
-              <strong>~R$ 0,17</strong>
-              <span>por 1M tokens no Haiku</span>
-            </div>
-            <div>
-              <strong>~R$ 0,001</strong>
-              <span>por atendimento WhatsApp</span>
-            </div>
-            <div>
-              <strong>2 min</strong>
-              <span>para plugar e rodar</span>
+          <div class="hero-bottom-right">
+            <p class="hero-description">
+              Edite vídeos com IA em escala cinematográfica usando <strong>Claude Fable 5.2</strong>, <strong>Opus 4.6</strong> e <strong>Claude Codex</strong> direto no seu próprio app do Claude — pagando em Reais no Pix.
+            </p>
+          </div>
+          <div class="hero-bottom-left">
+            <a href="#colecao" class="btn-hero-cta">
+              <span class="cta-icons">
+                <span class="cta-icon-box">
+                  <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                  </svg>
+                </span>
+                <span class="cta-icon-box">
+                  <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor">
+                    <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                  </svg>
+                </span>
+              </span>
+              <span>Explorar Fable &amp; Opus</span>
+            </a>
+          </div>
+        </div>
+        <div class="hero-top-right">
+          <div class="circular-badge-wrapper" title="TomeClaude • Fable 5.2 &amp; Opus 4.6">
+            <svg class="circular-badge-svg" viewBox="0 0 100 100" aria-hidden="true">
+              <defs>
+                <path id="textCircle" d="M 50, 50 m -38, 0 a 38,38 0 1,1 76,0 a 38,38 0 1,1 -76,0" />
+              </defs>
+              <text class="badge-text">
+                <textPath href="#textCircle" startOffset="0%">
+                  CLAUDE FABLE 5.2 ••• OPUS 4.6 &amp; CODEX •••
+                </textPath>
+              </text>
+            </svg>
+            <div class="badge-center-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                <path d="M12 2L13.3 10.7L22 12L13.3 13.3L12 22L10.7 13.3L2 12L10.7 10.7L12 2Z" transform="rotate(-18 12 12)" />
+              </svg>
             </div>
           </div>
         </div>
 
-        <div class="hero-card">
-          <div class="terminal-head">
-            <span class="dot red"></span>
-            <span class="dot yellow"></span>
-            <span class="dot green"></span>
-            <span class="terminal-title">claude-code — conexão TomeClaude</span>
+        <div class="hero-visual-stage" aria-hidden="true">
+          <div class="cards-backdrop-track" id="snakeCarousel">
+            <div class="ad-card-item" data-index="0"><img src="assets/imagens/i4.png" alt="Tela do Claude" loading="eager"></div>
+            <div class="ad-card-item" data-index="1"><img src="assets/imagens/i5.png" alt="Estúdio de Vídeo IA" loading="eager"></div>
+            <div class="ad-card-item" data-index="2"><img src="assets/imagens/i1.png" alt="Claude Fable 5.2" loading="eager"></div>
+            <div class="ad-card-item" data-index="3"><img src="assets/imagens/i2.png" alt="Claude Opus 4.6" loading="eager"></div>
+            <div class="ad-card-item" data-index="4"><img src="assets/imagens/i3.png" alt="Claude Codex" loading="eager"></div>
+            <div class="ad-card-item" data-index="5"><img src="assets/imagens/i4.png" alt="Tela do Claude" loading="eager"></div>
+            <div class="ad-card-item" data-index="6"><img src="assets/imagens/i5.png" alt="Estúdio de Vídeo IA" loading="eager"></div>
+            <div class="ad-card-item" data-index="7"><img src="assets/imagens/i1.png" alt="Claude Fable 5.2" loading="eager"></div>
+            <div class="ad-card-item" data-index="8"><img src="assets/imagens/i2.png" alt="Claude Opus 4.6" loading="eager"></div>
+            <div class="ad-card-item" data-index="9"><img src="assets/imagens/i3.png" alt="Claude Codex" loading="eager"></div>
           </div>
-          <pre class="terminal-body"><code><span class="c-muted"># 1. Aponte para o seu painel TomeClaude</span>
-export ANTHROPIC_BASE_URL="https://api.tomeclaude.com.br"
-export ANTHROPIC_AUTH_TOKEN="sk-tomeclaude-sua-chave"
-
-<span class="c-muted"># 2. Rode normalmente</span>
-claude
-
-<span class="c-ok">✔ Conectado: Haiku 5.5 · Sonnet 5 · Opus 4.6</span>
-<span class="c-ok">✔ Cache ativo (até 90% menos custo na releitura)</span></code></pre>
         </div>
       </div>
-    </section>
 
-    <section id="calculadora" class="section">
-      <div class="container">
-        <div class="section-head">
-          <h2>Calculadora de Tokens &amp; Economia</h2>
-          <p>Compare quanto você paga no TomeClaude vs. a tabela oficial da Anthropic em dólar + IOF.</p>
+      <!-- LAYER 2: SECTION 2 GIANT HORIZONTAL SCROLLING SERIF MARQUEE -->
+      <div class="sec2-marquee-layer" id="sec2MarqueeLayer" aria-hidden="true">
+        <div class="sec2-marquee-track" id="sec2MarqueeTrack">
+          Claude Fable 5.2 &amp; Opus 4.6 • Edite vídeos com IA no seu próprio app do Claude • Pacotes de 10M a 100M de Tokens Totais • Pague em Reais via Pix •
         </div>
+      </div>
 
-        <div class="calc-box">
-          <div class="calc-controls">
-            <label class="field">
-              <span>Escolha o modelo</span>
-              <select id="calc-model">
-                <option value="haiku">Claude Haiku 5.5 (Atendimento / Tarefas rápidas)</option>
-                <option value="sonnet5" selected>Claude Sonnet 5 (Código / Dia a dia)</option>
-                <option value="sonnet46">Claude Sonnet 4.6 (Projetos avançados)</option>
-                <option value="opus46">Claude Opus 4.6 (Arquitetura / Alta complexidade)</option>
-              </select>
-            </label>
+      <!-- LAYER 3: UNIFIED CONTINUOUS 3D EXPANDING & HORIZONTAL SCROLL CAROUSEL -->
+      <div class="sec2-3d-stage" id="sec2Stage3D">
+        <div class="collection-heading">
+          <span class="process-screen-eyebrow">SUÍTE TOMECLAUDE</span>
+          <h2>O poder máximo no seu Claude.</h2>
+          <p>Deslize para explorar os motores <span aria-hidden="true">→</span></p>
+        </div>
+        <div class="fold-assembly" id="foldAssembly" role="region" aria-label="Motores de IA disponíveis" tabindex="0">
 
-            <label class="field">
-              <span>Volume mensal: <strong id="calc-volume-label">30 milhões</strong> de tokens mistos (80% ent / 20% saí)</span>
-              <input id="calc-volume" type="range" min="10" max="100" step="10" value="30" />
-              <div class="range-marks">
-                <span>10M</span><span>30M</span><span>50M</span><span>80M</span><span>100M</span>
+          <div class="prism-back-card" id="foldSpine" aria-hidden="true"></div>
+
+          <!-- CARD 1 (Claude Fable 5.2) -->
+          <article class="showcase-card theme-blush" id="cardItem1">
+            <header class="case-card-header">
+              <div class="case-brand-info">
+                <span class="case-category">EDIÇÃO DE VÍDEO COM IA</span>
+                <h2 class="case-brand-title">Claude Fable 5.2</h2>
               </div>
-            </label>
+              <div class="case-metrics-stack">
+                <span class="metric-pill">Edição &amp; Motion Cinematográfico</span>
+                <span class="metric-pill">Pacotes de Tokens Totais</span>
+                <span class="metric-pill">Direto no Seu App do Claude</span>
+              </div>
+            </header>
+
+            <div class="morph-metric metric-b-header" id="metricBHeader">
+              <span class="metric-sub">Motor Cinematográfico</span>
+              <strong class="metric-val">Fable<sup>5.2</sup><small>Vídeo IA</small></strong>
+            </div>
+
+            <div class="single-product-container">
+              <div class="single-product-inner">
+                <img src="assets/imagens/i1.png" alt="Claude Fable 5.2" class="single-product-img" loading="lazy" decoding="async">
+                <span class="single-product-tag">TOP TIER VÍDEO</span>
+                <span class="single-product-title">FABLE</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- CARD 2 (Claude Opus 4.6) -->
+          <article class="showcase-card theme-crimson" id="cardItem2">
+            <header class="case-card-header">
+              <div class="case-brand-info">
+                <span class="case-category">INTELIGÊNCIA MÁXIMA</span>
+                <h2 class="case-brand-title">Claude Opus 4.6</h2>
+              </div>
+              <div class="case-metrics-stack">
+                <span class="metric-pill">Roteiros &amp; Direção de Vídeo IA</span>
+                <span class="metric-pill">Até 50% Abaixo do Dólar Oficial</span>
+                <span class="metric-pill">Zero Modelos Inferiores</span>
+              </div>
+            </header>
+
+            <div class="single-product-container">
+              <div class="single-product-inner">
+                <img src="assets/imagens/i5.png" alt="Claude Opus 4.6" class="single-product-img" loading="lazy" decoding="async">
+                <span class="single-product-tag">OPUS 4.6</span>
+                <span class="single-product-title">OPUS</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- CARD 3 (Claude Codex) -->
+          <article class="showcase-card theme-rose" id="cardItem3">
+            <header class="case-card-header">
+              <div class="case-brand-info">
+                <span class="case-category">AUTOMAÇÃO &amp; RENDER</span>
+                <h2 class="case-brand-title">Claude Codex</h2>
+              </div>
+              <div class="case-metrics-stack">
+                <span class="metric-pill">Scripts Remotion &amp; FFmpeg</span>
+                <span class="metric-pill">Render 60FPS Automatizado</span>
+                <span class="metric-pill">Controle Total de Tokens Totais</span>
+              </div>
+            </header>
+
+            <div class="single-product-container">
+              <div class="single-product-inner">
+                <img src="assets/imagens/i2.png" alt="Claude Codex" class="single-product-img" loading="lazy" decoding="async">
+                <span class="single-product-tag">CODEX STUDIO</span>
+                <span class="single-product-title">CODEX</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- CARD 4 (Seu Próprio Claude) -->
+          <article class="showcase-card theme-wine" id="cardItem4">
+            <header class="case-card-header">
+              <div class="case-brand-info">
+                <span class="case-category">SEU APP NATIVO</span>
+                <h2 class="case-brand-title">Seu Próprio Claude</h2>
+              </div>
+              <div class="case-metrics-stack">
+                <span class="metric-pill">Use na Tela Oficial do Claude</span>
+                <span class="metric-pill">10M, 30M ou 100M Tokens Totais</span>
+                <span class="metric-pill">Pagamento em Pix no CNPJ</span>
+              </div>
+            </header>
+
+            <div class="single-product-container">
+              <div class="single-product-inner">
+                <img src="assets/imagens/i3.png" alt="Seu Próprio App do Claude" class="single-product-img" loading="lazy" decoding="async">
+                <span class="single-product-tag">APP OFICIAL</span>
+                <span class="single-product-title">CLAUDE</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- CARD A: PRIMARY MORPHING HERO CARD (Tela do Claude) -->
+          <div class="hero-morph-card" id="heroMorphCard">
+            <div class="morph-card-surface" id="morphCardSurface">
+              <div class="morph-metric metric-a" id="morphMetricA">
+                <span class="metric-sub">Direto no Seu App</span>
+                <strong class="metric-val">100M Tokens</strong>
+              </div>
+            </div>
+            <img src="assets/imagens/hero.png" alt="Tela do Claude com Fable 5.2 e Opus 4.6" class="hero-figure-img" id="heroFigureImg" loading="eager" fetchpriority="high" decoding="async">
           </div>
 
-          <div class="calc-results">
-            <div class="result-card">
-              <span class="label">Mercado Oficial (USD + IOF)</span>
-              <strong id="calc-official" class="strike">R$ 90,00</strong>
-            </div>
-            <div class="result-card highlight">
-              <span class="label">No TomeClaude (Pix)</span>
-              <strong id="calc-ours">R$ 45,00</strong>
-            </div>
-            <div class="result-card">
-              <span class="label">Sua economia estimada</span>
-              <strong id="calc-savings" class="accent">R$ 45,00 (50%)</strong>
+        </div>
+      </div>
+
+      <!-- LAYER 4: SEÇÃO 3 - O NOSSO FLUXO (4 PASSOS) -->
+      <section class="sec3-process-layer" id="sec3ProcessLayer" aria-label="Como funciona o TomeClaude">
+        <div class="process-path-stage" id="processStage">
+          <svg viewBox="0 0 4000 800" preserveAspectRatio="none" class="process-svg-canvas" id="processSvgCanvas">
+            <defs>
+              <linearGradient id="mainRibbonGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#f27082" />
+                <stop offset="25%" stop-color="#d4203e" />
+                <stop offset="60%" stop-color="#a80e28" />
+                <stop offset="100%" stop-color="#720619" />
+              </linearGradient>
+            </defs>
+            <path id="processGhostPath" class="process-ghost-path"
+              d="M -50 520 C 60 520, 130 470, 170 400 C 150 310, 200 210, 280 210 C 360 210, 410 310, 390 400 C 370 470, 310 500, 240 480 C 180 460, 200 560, 300 630 C 460 710, 720 710, 860 630 C 930 580, 970 540, 1000 520 C 1060 520, 1130 470, 1170 400 C 1150 310, 1200 210, 1280 210 C 1360 210, 1410 310, 1390 400 C 1370 470, 1310 500, 1240 480 C 1180 460, 1200 560, 1300 630 C 1460 710, 1720 710, 1860 630 C 1930 580, 1970 540, 2000 520 C 2060 520, 2130 470, 2170 400 C 2150 310, 2200 210, 2280 210 C 2360 210, 2410 310, 2390 400 C 2370 470, 2310 500, 2240 480 C 2180 460, 2200 560, 2300 630 C 2460 710, 2720 710, 2860 630 C 2930 580, 2970 540, 3000 520 C 3060 520, 3130 470, 3170 400 C 3150 310, 3200 210, 3280 210 C 3360 210, 3410 310, 3390 400 C 3370 470, 3310 500, 3240 480 C 3180 460, 3200 560, 3300 630 C 3460 710, 3720 710, 3860 630 C 3930 580, 4010 540, 4100 520"
+              fill="none" stroke="rgba(215, 195, 185, 0.42)" stroke-width="44" stroke-linecap="round" stroke-linejoin="round" />
+            <path id="processTapeShadow" class="process-tape-shadow"
+              d="M -50 520 C 60 520, 130 470, 170 400 C 150 310, 200 210, 280 210 C 360 210, 410 310, 390 400 C 370 470, 310 500, 240 480 C 180 460, 200 560, 300 630 C 460 710, 720 710, 860 630 C 930 580, 970 540, 1000 520 C 1060 520, 1130 470, 1170 400 C 1150 310, 1200 210, 1280 210 C 1360 210, 1410 310, 1390 400 C 1370 470, 1310 500, 1240 480 C 1180 460, 1200 560, 1300 630 C 1460 710, 1720 710, 1860 630 C 1930 580, 1970 540, 2000 520 C 2060 520, 2130 470, 2170 400 C 2150 310, 2200 210, 2280 210 C 2360 210, 2410 310, 2390 400 C 2370 470, 2310 500, 2240 480 C 2180 460, 2200 560, 2300 630 C 2460 710, 2720 710, 2860 630 C 2930 580, 2970 540, 3000 520 C 3060 520, 3130 470, 3170 400 C 3150 310, 3200 210, 3280 210 C 3360 210, 3410 310, 3390 400 C 3370 470, 3310 500, 3240 480 C 3180 460, 3200 560, 3300 630 C 3460 710, 3720 710, 3860 630 C 3930 580, 4010 540, 4100 520"
+              fill="none" stroke="rgba(80, 8, 20, 0.22)" stroke-width="48" stroke-linecap="round" stroke-linejoin="round" />
+            <path id="processTapePath" class="process-tape-active"
+              d="M -50 520 C 60 520, 130 470, 170 400 C 150 310, 200 210, 280 210 C 360 210, 410 310, 390 400 C 370 470, 310 500, 240 480 C 180 460, 200 560, 300 630 C 460 710, 720 710, 860 630 C 930 580, 970 540, 1000 520 C 1060 520, 1130 470, 1170 400 C 1150 310, 1200 210, 1280 210 C 1360 210, 1410 310, 1390 400 C 1370 470, 1310 500, 1240 480 C 1180 460, 1200 560, 1300 630 C 1460 710, 1720 710, 1860 630 C 1930 580, 1970 540, 2000 520 C 2060 520, 2130 470, 2170 400 C 2150 310, 2200 210, 2280 210 C 2360 210, 2410 310, 2390 400 C 2370 470, 2310 500, 2240 480 C 2180 460, 2200 560, 2300 630 C 2460 710, 2720 710, 2860 630 C 2930 580, 2970 540, 3000 520 C 3060 520, 3130 470, 3170 400 C 3150 310, 3200 210, 3280 210 C 3360 210, 3410 310, 3390 400 C 3370 470, 3310 500, 3240 480 C 3180 460, 3200 560, 3300 630 C 3460 710, 3720 710, 3860 630 C 3930 580, 4010 540, 4100 520"
+              fill="none" stroke="url(#mainRibbonGrad)" stroke-width="42" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+
+          <div class="process-screen-hero" id="processScreenHero">
+            <span class="process-screen-eyebrow">NOSSO FLUXO</span>
+            <h2 class="process-screen-title">Do Pix direto para o seu próprio app do Claude</h2>
+          </div>
+
+          <div class="process-step-slide" id="stepItem1" style="left: 36.5vw;">
+            <div class="step-num-badge">01</div>
+            <div class="step-content">
+              <h3 class="step-heading">Escolha Seus Tokens Totais</h3>
+              <p class="step-paragraph">
+                Selecione seu volume de 10M, 30M ou 100M de tokens totais com 100% de acesso aos motores Claude Fable 5.2, Opus 4.6 e Claude Codex.
+              </p>
             </div>
           </div>
+
+          <div class="process-step-slide" id="stepItem2" style="left: 136.5vw;">
+            <div class="step-num-badge">02</div>
+            <div class="step-content">
+              <h3 class="step-heading">Pague em Reais no Pix</h3>
+              <p class="step-paragraph">
+                Sem cartão internacional, sem IOF e sem mensalidade surpresa. Você paga diretamente no CNPJ da empresa e envia o comprovante no WhatsApp.
+              </p>
+            </div>
+          </div>
+
+          <div class="process-step-slide" id="stepItem3" style="left: 236.5vw;">
+            <div class="step-num-badge">03</div>
+            <div class="step-content">
+              <h3 class="step-heading">Use no Seu Próprio Claude</h3>
+              <p class="step-paragraph">
+                Você recebe sua chave na hora para rodar direto na tela oficial do seu próprio aplicativo do Claude, acompanhando seu consumo no painel.
+              </p>
+            </div>
+          </div>
+
+          <div class="process-step-slide" id="stepItem4" style="left: 336.5vw;">
+            <div class="step-num-badge">04</div>
+            <div class="step-content">
+              <h3 class="step-heading">Edite Vídeos com IA em Escala</h3>
+              <p class="step-paragraph">
+                Produza roteiros, motion graphics, cortes automatizados e renders 60FPS com o poder máximo do Fable 5.2 e do Opus 4.6 todos os dias.
+              </p>
+            </div>
+          </div>
+
         </div>
-      </div>
-    </section>
+      </section>
 
-    <section id="planos" class="section section-alt">
-      <div class="container">
-        <div class="section-head">
-          <h2>Pacotes Pré-Pagos via Pix</h2>
-          <p>Sem mensalidade surpresa. Você compra saldo, acompanha cada centavo no painel e recarrega quando quiser.</p>
+      <!-- LAYER 5: SEÇÃO 4 - CTA FINAL MINIMALISTA E CENTRADA -->
+      <section class="sec4-cta-layer" id="sec4CtaLayer" aria-label="Garantir Tokens TomeClaude">
+        <div class="cta-centered-wrapper">
+
+          <div class="cta-signature-icon" aria-hidden="true">
+            <svg viewBox="0 0 120 70" width="88" height="52" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 48 C 22 15, 38 8, 48 30 C 54 44, 42 62, 32 58 C 22 52, 28 32, 45 22 C 60 14, 75 25, 78 42 C 80 52, 92 35, 108 28" />
+            </svg>
+          </div>
+
+          <h2 class="cta-centered-title">
+            <span class="cta-title-line">POTÊNCIA MÁXIMA</span>
+            <span class="cta-title-line">NO SEU PRÓPRIO CLAUDE</span>
+          </h2>
+
+          <div class="cta-action-holder">
+            <a href="#comprar" class="btn-pill-cta js-open-pix" id="btnOrderNow">
+              GARANTIR MEUS TOKENS
+            </a>
+            <span class="cta-sub-tag">CLAUDE FABLE 5.2 • OPUS 4.6 &amp; CODEX • ATÉ 100M DE TOKENS TOTAIS VIA PIX</span>
+          </div>
+
+          <footer class="cta-minimal-footer">
+            <span class="footer-copy">&copy; 2026 TomeClaude®. Todos os direitos reservados.</span>
+          </footer>
+
         </div>
+      </section>
 
-        <div class="pricing-grid">
-          <article class="plan-card">
-            <div class="plan-tag">Para testar</div>
-            <h3>Start</h3>
-            <div class="price">R$ 25 <span>Pix único</span></div>
-            <ul>
-              <li>Ideal para conhecer o painel e testar velocidade</li>
-              <li>Acesso a <strong>Haiku 5.5</strong> e <strong>Sonnet 5</strong></li>
-              <li>Compatível com Claude Desktop, Code e n8n</li>
-              <li>Painel com extrato de consumo por chamada</li>
-            </ul>
-            <button class="btn btn-ghost full" data-plan="Start" data-price="25,00">Escolher Start (R$ 25)</button>
-          </article>
-
-          <article class="plan-card featured">
-            <div class="plan-tag">Mais vendido</div>
-            <h3>Pro Dev &amp; Agentes</h3>
-            <div class="price">R$ 50 <span>Pix único</span></div>
-            <ul>
-              <li>Melhor custo-benefício para Claude Code &amp; Cursor</li>
-              <li>Libera <strong>Haiku + Sonnet 4.6 + Opus 4.6</strong></li>
-              <li>Prompt Caching ativo (até 90% OFF em releituras)</li>
-              <li>Suporte prioritário na configuração via WhatsApp</li>
-            </ul>
-            <button class="btn btn-primary full" data-plan="Pro Dev & Agentes" data-price="50,00">Escolher Pro (R$ 50)</button>
-          </article>
-
-          <article class="plan-card">
-            <div class="plan-tag">Escala &amp; Atendimento</div>
-            <h3>Agência / WhatsApp</h3>
-            <div class="price">R$ 150 <span>Pix único</span></div>
-            <ul>
-              <li>Feito para chatbots de atendimento 24h e equipes</li>
-              <li>Milhares de atendimentos no Haiku por centavos</li>
-              <li>Múltiplas chaves com limite individual por cliente</li>
-              <li>Fallback automático para alta disponibilidade</li>
-            </ul>
-            <button class="btn btn-ghost full" data-plan="Agência / WhatsApp" data-price="150,00">Escolher Agência (R$ 150)</button>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section id="conectar" class="section">
-      <div class="container">
-        <div class="section-head">
-          <h2>Conecte em 2 Minutos</h2>
-          <p>Assim que receber sua chave após o Pix, escolha onde quer usar:</p>
-        </div>
-
-        <div class="tabs">
-          <button class="tab active" data-tab="desktop">Claude Desktop</button>
-          <button class="tab" data-tab="code">Claude Code (Terminal)</button>
-          <button class="tab" data-tab="n8n">n8n / Automação</button>
-        </div>
-
-        <div class="tab-panel active" id="tab-desktop">
-          <ol class="steps">
-            <li>Abra o aplicativo <strong>Claude Desktop</strong>.</li>
-            <li>No menu superior: <strong>Help → Troubleshooting → Enable Developer Mode</strong>.</li>
-            <li>Clique no novo menu <strong>Developer → Configure Third-Party Inference…</strong>.</li>
-            <li>Cole a <strong>Base URL</strong> e a <strong>API Key</strong> que enviaremos para você.</li>
-          </ol>
-        </div>
-
-        <div class="tab-panel" id="tab-code">
-          <pre class="code-snippet"><code>set ANTHROPIC_BASE_URL=https://sua-url-tomeclaude
-set ANTHROPIC_API_KEY=sua-chave-aqui
-claude</code></pre>
-        </div>
-
-        <div class="tab-panel" id="tab-n8n">
-          <ol class="steps">
-            <li>Adicione uma credencial <strong>Anthropic</strong> ou <strong>OpenAI Compatible</strong> no n8n / Typebot.</li>
-            <li>Em <strong>Base URL</strong>, informe o endereço do seu painel TomeClaude.</li>
-            <li>Cole sua chave <code>sk-...</code> e selecione <code>claude-haiku-5-5</code> para atendimento ultrabarato.</li>
-          </ol>
-        </div>
-      </div>
-    </section>
-
-    <section id="faq" class="section section-alt">
-      <div class="container faq-list">
-        <div class="section-head">
-          <h2>Perguntas Frequentes</h2>
-        </div>
-        <details open>
-          <summary>Como funciona a cobrança por entrada, saída e cache?</summary>
-          <p>Você paga apenas pelo que consome: tokens de entrada (o que envia), saída (a resposta gerada) e leitura de cache (90% mais barata). Tudo aparece detalhado por requisição no seu painel.</p>
-        </details>
-        <details>
-          <summary>Preciso de cartão de crédito internacional?</summary>
-          <p>Não. Todo o pagamento é feito em Reais via Pix, sem IOF e sem spread bancário.</p>
-        </details>
-        <details>
-          <summary>Quanto tempo demora para liberar minha chave após o Pix?</summary>
-          <p>Após enviar o comprovante no WhatsApp, sua chave (ou código de resgate) é liberada na hora.</p>
-        </details>
-      </div>
-    </section>
+    </div>
   </main>
 
-  <footer class="footer">
-    <div class="container footer-inner">
-      <span>TomeClaude — Gateway de APIs de IA no Brasil</span>
-      <a href="https://wa.me/5585991035373" target="_blank" rel="noopener">Suporte WhatsApp: +55 85 99103-5373</a>
-    </div>
-  </footer>
+  <!-- Modal Checkout Pix CNPJ -->
+  <div id="tcPixModal" class="tc-modal hidden" role="dialog" aria-modal="true" aria-labelledby="tcModalTitle">
+    <div class="tc-modal-card">
+      <button type="button" id="tcModalClose" class="tc-modal-close" aria-label="Fechar">×</button>
+      <h3 id="tcModalTitle" class="tc-modal-title">Garantir Tokens no Seu Claude</h3>
+      <p class="tc-modal-sub">Escolha seu pacote de <strong>Tokens Totais</strong> (Fable 5.2, Opus 4.6 &amp; Codex):</p>
 
-  <!-- Modal Checkout Pix Manual -->
-  <div id="pix-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-    <div class="modal-card">
-      <button id="modal-close" class="modal-close" aria-label="Fechar">×</button>
-      <h3 id="modal-title">Pagamento via Pix — <span id="modal-plan"></span></h3>
-      <p class="modal-sub">Valor do pacote: <strong id="modal-price"></strong></p>
-
-      <div class="pix-box">
-        <span class="pix-label">Chave Pix (Telefone / WhatsApp):</span>
-        <div class="pix-key-row">
-          <code id="pix-key">5585991035373</code>
-          <button id="copy-pix" class="btn btn-sm btn-ghost">Copiar Chave</button>
-        </div>
-        <small id="copy-feedback" class="copy-feedback"></small>
+      <div class="tc-pack-grid">
+        <button type="button" class="tc-pack-btn" data-pack="10M Tokens Totais" data-price="30,00">
+          10M Tokens<strong>R$ 30,00</strong>
+        </button>
+        <button type="button" class="tc-pack-btn active" data-pack="30M Tokens Totais" data-price="60,00">
+          30M Tokens<strong>R$ 60,00</strong>
+        </button>
+        <button type="button" class="tc-pack-btn" data-pack="100M Tokens Totais" data-price="150,00">
+          100M Tokens<strong>R$ 150,00</strong>
+        </button>
       </div>
 
-      <ol class="modal-steps">
-        <li>Faça o Pix no valor acima usando a chave copiada.</li>
-        <li>Clique no botão abaixo para enviar o comprovante no WhatsApp e receber sua chave na hora.</li>
-      </ol>
+      <div class="tc-pix-box">
+        <span class="tc-pix-label">Chave Pix (CNPJ da Empresa):</span>
+        <div class="tc-pix-row">
+          <code id="tcPixKey">Solicitar CNPJ no WhatsApp</code>
+          <button type="button" id="tcCopyPix" class="tc-copy-btn">Copiar</button>
+        </div>
+        <small id="tcCopyMsg" class="tc-copy-msg"></small>
+      </div>
 
-      <a id="whatsapp-cta" href="#" target="_blank" rel="noopener" class="btn btn-primary full">
+      <a id="tcWaBtn" href="https://wa.me/5585991035373" target="_blank" rel="noopener" class="tc-wa-btn">
         Enviar Comprovante no WhatsApp
       </a>
     </div>
   </div>
 
-  <script src="app.js"></script>
+  <!-- Interactive JavaScript -->
+  <script src="assets/js/main.js"></script>
+  <script>
+    (function () {
+      const modal = document.getElementById("tcPixModal");
+      const closeBtn = document.getElementById("tcModalClose");
+      const copyBtn = document.getElementById("tcCopyPix");
+      const copyMsg = document.getElementById("tcCopyMsg");
+      const pixKey = document.getElementById("tcPixKey").textContent.trim();
+      const waBtn = document.getElementById("tcWaBtn");
+      const packBtns = document.querySelectorAll(".tc-pack-btn");
+      let selectedPack = "30M Tokens Totais";
+      let selectedPrice = "60,00";
+
+      function updateWaLink() {
+        const text = encodeURIComponent(
+          "Olá! Quero o pacote *" + selectedPack + "* (R$ " + selectedPrice + ") do TomeClaude (Fable 5.2 / Opus 4.6 / Codex) para usar no meu próprio Claude. Segue o comprovante!"
+        );
+        waBtn.href = "https://wa.me/5585991035373?text=" + text;
+      }
+
+      document.querySelectorAll(".js-open-pix").forEach((el) => {
+        el.addEventListener("click", (e) => {
+          e.preventDefault();
+          updateWaLink();
+          modal.classList.remove("hidden");
+        });
+      });
+
+      packBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          packBtns.forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          selectedPack = btn.dataset.pack;
+          selectedPrice = btn.dataset.price;
+          updateWaLink();
+        });
+      });
+
+      closeBtn.addEventListener("click", () => modal.classList.add("hidden"));
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) modal.classList.add("hidden");
+      });
+
+      copyBtn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(pixKey);
+          copyMsg.textContent = "Copiado!";
+        } catch {
+          copyMsg.textContent = "Selecione e copie manualmente.";
+        }
+      });
+
+      updateWaLink();
+    })();
+  </script>
 </body>
 </html>
