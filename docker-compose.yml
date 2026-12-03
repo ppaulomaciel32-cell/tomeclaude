@@ -34,6 +34,36 @@ services:
     networks:
       - tomeclaude_net
 
+  # Painel de pedidos: confirma Pix e gera o código de recarga no New API.
+  # Acesse só pelo servidor (http://127.0.0.1:3002) ou por um túnel SSH.
+  painel:
+    image: node:22-alpine
+    container_name: tomeclaude-painel
+    restart: unless-stopped
+    working_dir: /app
+    command: node server.js
+    ports:
+      - "127.0.0.1:3002:3002"
+    environment:
+      - TZ=America/Sao_Paulo
+      - NEWAPI_URL=http://new-api:3000
+      - NEWAPI_TOKEN=${NEWAPI_TOKEN}
+      - NEWAPI_USER_ID=${NEWAPI_USER_ID:-1}
+      - PAINEL_USUARIO=${PAINEL_USUARIO:-admin}
+      - PAINEL_SENHA=${PAINEL_SENHA}
+      - PAINEL_CLIENTE_URL=${PAINEL_CLIENTE_URL}
+      - COTACAO_DOLAR=${COTACAO_DOLAR:-5.50}
+      - PACOTES_BRL=${PACOTES_BRL:-30,60,150}
+    volumes:
+      - ./painel:/app
+    depends_on:
+      - new-api
+    networks:
+      - tomeclaude_net
+
+  # Atenção: "--url" cria um túnel temporário com endereço aleatório que muda a cada reinício.
+  # Para endereço fixo (ex.: painel.seudominio.com.br), crie um túnel nomeado no Cloudflare
+  # e troque o comando por: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN}
   cloudflared:
     image: cloudflare/cloudflared:latest
     container_name: tomeclaude-tunnel

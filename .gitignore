@@ -1,0 +1,4 @@
+.env
+data/
+redis_data/
+painel/dados/
