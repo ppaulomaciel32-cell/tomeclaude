@@ -66,7 +66,85 @@
       display: flex; justify-content: center; align-items: center; width: 100%;
       padding: 14px 20px; border-radius: 9999px; text-decoration: none; font-weight: 700; font-size: 0.95rem;
       background: linear-gradient(135deg, #cf1736 0%, #9b0922 100%); color: #fff9f7;
-      box-shadow: 0 8px 24px rgba(180, 14, 43, 0.28);
+      box-shadow: 0 8px 24px rgba(180, 14, 43, 0.28); border: none; cursor: pointer;
+    }
+
+    /* Esteira de Planos + Bolinha (Slider R$ 29,90 -> R$ 450,00) na identidade editorial */
+    .tc-esteira-box {
+      width: min(760px, 92vw);
+      margin: 18px auto 22px;
+      padding: 20px 22px;
+      background: rgba(255, 250, 248, 0.86);
+      backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(206, 126, 114, 0.55);
+      border-radius: 20px;
+      box-shadow: 0 18px 42px rgba(88, 14, 28, 0.14);
+      text-align: left;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: #2c0e16;
+    }
+    .tc-esteira-presets {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 16px;
+    }
+    .tc-preset-chip {
+      padding: 9px 6px; border-radius: 12px; border: 1.5px solid rgba(196, 18, 48, 0.22);
+      background: #faf0ec; color: #2c0e16; cursor: pointer; text-align: center;
+      font-size: 0.74rem; font-weight: 600; transition: 0.2s ease;
+    }
+    .tc-preset-chip strong { display: block; font-size: 0.88rem; color: #c41230; margin-top: 2px; }
+    .tc-preset-chip.active {
+      background: linear-gradient(135deg, #cf1736 0%, #9b0922 100%);
+      border-color: #c41230; color: #fff9f7;
+      box-shadow: 0 6px 16px rgba(180, 14, 43, 0.24);
+    }
+    .tc-preset-chip.active strong { color: #fff9f7; }
+
+    .tc-slider-head {
+      display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 8px;
+    }
+    .tc-slider-head span { font-size: 0.82rem; color: #6e424c; font-weight: 600; }
+    .tc-slider-val {
+      font-family: 'Playfair Display', serif; font-size: 1.7rem; font-weight: 600; color: #960820;
+    }
+    .tc-range {
+      -webkit-appearance: none; appearance: none; width: 100%; height: 8px;
+      border-radius: 9999px; background: linear-gradient(90deg, #f3bfa9 0%, #c41230 100%);
+      outline: none; cursor: pointer; margin: 8px 0 12px;
+    }
+    .tc-range::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; width: 24px; height: 24px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #e02444 0%, #960820 100%);
+      border: 2.5px solid #fff9f7; box-shadow: 0 4px 14px rgba(150, 8, 32, 0.45);
+      cursor: grab; transition: transform 0.15s ease;
+    }
+    .tc-range::-webkit-slider-thumb:hover { transform: scale(1.12); }
+    .tc-range::-moz-range-thumb {
+      width: 24px; height: 24px; border-radius: 50%;
+      background: #c41230; border: 2.5px solid #fff9f7; box-shadow: 0 4px 14px rgba(150, 8, 32, 0.45);
+      cursor: grab;
+    }
+    .tc-esteira-stats {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+    }
+    .tc-stat-pill {
+      background: #faf0ec; border: 1px solid rgba(206, 126, 114, 0.35);
+      border-radius: 12px; padding: 10px 12px;
+    }
+    .tc-stat-pill span { display: block; font-size: 0.72rem; color: #6e424c; }
+    .tc-stat-pill strong { display: block; font-size: 0.92rem; color: #2c0e16; margin-top: 2px; }
+    .tc-stat-pill.economy strong { color: #960820; }
+
+    .tc-phone-input {
+      width: 100%; padding: 13px 14px; border-radius: 12px;
+      border: 1.5px solid rgba(196, 18, 48, 0.28); background: #faf0ec;
+      color: #2c0e16; font-size: 1rem; font-weight: 600; margin-bottom: 12px;
+      outline: none;
+    }
+    .tc-phone-input:focus { border-color: #c41230; background: #fff; }
+    .tc-lead-err { color: #c41230; font-size: 0.8rem; margin: -6px 0 10px; min-height: 16px; }
+    @media (max-width: 720px) {
+      .tc-esteira-presets { grid-template-columns: repeat(2, 1fr); }
+      .tc-esteira-stats { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -391,11 +469,43 @@
             <span class="cta-title-line">NO SEU PRÓPRIO CLAUDE</span>
           </h2>
 
+          <!-- Esteira de Planos + Bolinha (R$ 29,90 a R$ 450,00) -->
+          <div class="tc-esteira-box" id="tcEsteiraInline">
+            <div class="tc-esteira-presets">
+              <button type="button" class="tc-preset-chip active" data-val="29.90">3h / Diária<strong>R$ 29,90</strong></button>
+              <button type="button" class="tc-preset-chip" data-val="49.90">24h Full<strong>R$ 49,90</strong></button>
+              <button type="button" class="tc-preset-chip" data-val="95.00">Semana (7d)<strong>R$ 95,00</strong></button>
+              <button type="button" class="tc-preset-chip" data-val="200.00">Mês Fable 5.2<strong>R$ 200,00</strong></button>
+              <button type="button" class="tc-preset-chip" data-val="450.00">Escala (30d)<strong>R$ 450,00</strong></button>
+            </div>
+
+            <div class="tc-slider-head">
+              <span>Arraste a bolinha para escolher quanto investir:</span>
+              <span class="tc-slider-val" id="tcInlineAmount">R$ 29,90</span>
+            </div>
+            <input type="range" id="tcInlineRange" class="tc-range" min="29.90" max="450" step="0.10" value="29.90" aria-label="Escolher valor do plano">
+
+            <div class="tc-esteira-stats">
+              <div class="tc-stat-pill">
+                <span>Duração estimada</span>
+                <strong id="tcInlineDuration">3 horas a 1 dia (Diária Express)</strong>
+              </div>
+              <div class="tc-stat-pill">
+                <span>Volume liberado</span>
+                <strong id="tcInlineTokens">10 Milhões de Tokens Totais</strong>
+              </div>
+              <div class="tc-stat-pill economy">
+                <span>Economia vs. Dólar + IOF</span>
+                <strong id="tcInlineEconomy">Você economiza ~R$ 30,00 (50%)</strong>
+              </div>
+            </div>
+          </div>
+
           <div class="cta-action-holder">
             <a href="#comprar" class="btn-pill-cta js-open-pix" id="btnOrderNow">
               GARANTIR MEUS TOKENS
             </a>
-            <span class="cta-sub-tag">CLAUDE FABLE 5.2 • OPUS 4.6 &amp; CODEX • ATÉ 100M DE TOKENS TOTAIS VIA PIX</span>
+            <span class="cta-sub-tag">CLAUDE FABLE 5.2 • OPUS 4.6 &amp; CODEX • DE R$ 29,90 A R$ 450,00 VIA PIX</span>
           </div>
 
           <footer class="cta-minimal-footer">
@@ -408,24 +518,38 @@
     </div>
   </main>
 
-  <!-- Modal Checkout Pix CNPJ -->
+  <!-- Modal Rastreamento Rápido (WhatsApp) -->
+  <div id="tcLeadModal" class="tc-modal hidden" role="dialog" aria-modal="true" aria-labelledby="tcLeadTitle">
+    <div class="tc-modal-card">
+      <h3 id="tcLeadTitle" class="tc-modal-title">Libere sua Esteira TomeClaude®</h3>
+      <p class="tc-modal-sub">Informe seu WhatsApp para liberar os valores de <strong>R$ 29,90 a R$ 450,00</strong> e receber seu acesso na hora após o Pix.</p>
+      <input type="tel" id="tcLeadInput" class="tc-phone-input" placeholder="(85) 99999-9999" inputmode="numeric" autocomplete="tel">
+      <div id="tcLeadErr" class="tc-lead-err"></div>
+      <button type="button" id="tcLeadSubmit" class="tc-wa-btn">Liberar Planos &amp; Simulador</button>
+    </div>
+  </div>
+
+  <!-- Modal Checkout Pix CNPJ (Sincronizado com a Esteira R$ 29,90 - R$ 450,00) -->
   <div id="tcPixModal" class="tc-modal hidden" role="dialog" aria-modal="true" aria-labelledby="tcModalTitle">
     <div class="tc-modal-card">
       <button type="button" id="tcModalClose" class="tc-modal-close" aria-label="Fechar">×</button>
       <h3 id="tcModalTitle" class="tc-modal-title">Garantir Tokens no Seu Claude</h3>
-      <p class="tc-modal-sub">Escolha seu pacote de <strong>Tokens Totais</strong> (Fable 5.2, Opus 4.6 &amp; Codex):</p>
+      <p class="tc-modal-sub">Ajuste a bolinha ou escolha na esteira (<strong>Claude Fable 5.2, Opus 4.6 &amp; Codex</strong>):</p>
 
       <div class="tc-pack-grid">
-        <button type="button" class="tc-pack-btn" data-pack="10M Tokens Totais" data-price="30,00">
-          10M Tokens<strong>R$ 30,00</strong>
-        </button>
-        <button type="button" class="tc-pack-btn active" data-pack="30M Tokens Totais" data-price="60,00">
-          30M Tokens<strong>R$ 60,00</strong>
-        </button>
-        <button type="button" class="tc-pack-btn" data-pack="100M Tokens Totais" data-price="150,00">
-          100M Tokens<strong>R$ 150,00</strong>
-        </button>
+        <button type="button" class="tc-pack-btn active" data-val="29.90">3h / Diária<strong>R$ 29,90</strong></button>
+        <button type="button" class="tc-pack-btn" data-val="95.00">Semana (7d)<strong>R$ 95,00</strong></button>
+        <button type="button" class="tc-pack-btn" data-val="200.00">Mês Fable 5.2<strong>R$ 200,00</strong></button>
       </div>
+
+      <div class="tc-slider-head">
+        <span>Valor escolhido:</span>
+        <span class="tc-slider-val" id="tcModalAmount">R$ 29,90</span>
+      </div>
+      <input type="range" id="tcModalRange" class="tc-range" min="29.90" max="450" step="0.10" value="29.90" aria-label="Escolher valor no checkout">
+      <p class="tc-modal-sub" id="tcModalSummary" style="margin-bottom: 12px;">
+        3 horas a 1 dia • 10M Tokens Totais • Economia de ~R$ 30,00
+      </p>
 
       <div class="tc-pix-box">
         <span class="tc-pix-label">Chave Pix (CNPJ da Empresa):</span>
@@ -446,56 +570,178 @@
   <script src="assets/js/main.js"></script>
   <script>
     (function () {
-      const modal = document.getElementById("tcPixModal");
+      const SUPABASE_URL = "https://wdizcfjaorcmnrhgtyno.supabase.co";
+      const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndkaXpjZmphb3JjbW5yaGd0eW5vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODk1ODU2NzEsImV4cCI6MjEwNTE2MTY3MX0.U2JsCl6bsQF9FGbWYLOPycv8OXRZ0t7kMdq8_Xs6NcU";
+
+      const leadModal = document.getElementById("tcLeadModal");
+      const leadInput = document.getElementById("tcLeadInput");
+      const leadErr = document.getElementById("tcLeadErr");
+      const leadSubmit = document.getElementById("tcLeadSubmit");
+
+      const pixModal = document.getElementById("tcPixModal");
       const closeBtn = document.getElementById("tcModalClose");
       const copyBtn = document.getElementById("tcCopyPix");
       const copyMsg = document.getElementById("tcCopyMsg");
       const pixKey = document.getElementById("tcPixKey").textContent.trim();
       const waBtn = document.getElementById("tcWaBtn");
-      const packBtns = document.querySelectorAll(".tc-pack-btn");
-      let selectedPack = "30M Tokens Totais";
-      let selectedPrice = "60,00";
 
-      function updateWaLink() {
-        const text = encodeURIComponent(
-          "Olá! Quero o pacote *" + selectedPack + "* (R$ " + selectedPrice + ") do TomeClaude (Fable 5.2 / Opus 4.6 / Codex) para usar no meu próprio Claude. Segue o comprovante!"
-        );
-        waBtn.href = "https://wa.me/5585991035373?text=" + text;
+      const inlineRange = document.getElementById("tcInlineRange");
+      const modalRange = document.getElementById("tcModalRange");
+      const inlineChips = document.querySelectorAll(".tc-preset-chip");
+      const modalChips = document.querySelectorAll(".tc-pack-btn");
+
+      let currentAmount = 29.90;
+
+      function formatBRL(v) {
+        return v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
       }
+
+      function computePlanDetails(amount) {
+        const val = Math.min(450, Math.max(29.90, Number(amount) || 29.90));
+        let duration = "3 horas a 1 dia (Diária Express)";
+        let planName = "Diária Express";
+        if (val >= 45 && val < 90) {
+          duration = "1 a 3 dias (Sprint Fable & Opus)";
+          planName = "Sprint 3 Dias";
+        } else if (val >= 90 && val < 150) {
+          duration = "7 dias completos (Semana Full)";
+          planName = "Semana Full 7d";
+        } else if (val >= 150 && val < 200) {
+          duration = "15 dias (Quinzena Estúdio)";
+          planName = "Quinzena 15d";
+        } else if (val >= 200 && val < 320) {
+          duration = "30 dias (Mês Fable 5.2)";
+          planName = "Mensal Fable 5.2";
+        } else if (val >= 320) {
+          duration = "30 dias Escala (Agência & Vídeo IA)";
+          planName = "Mensal Escala";
+        }
+
+        // Estimativa linear de Tokens Totais (10M em R$29,90 -> 220M em R$450)
+        const tokensM = Math.round(10 + ((val - 29.90) / (450 - 29.90)) * 210);
+        const officialEstimate = val * 2.05;
+        const savings = officialEstimate - val;
+
+        return { val, duration, planName, tokensM, savings };
+      }
+
+      function syncUI(amount) {
+        const info = computePlanDetails(amount);
+        currentAmount = info.val;
+
+        if (inlineRange) inlineRange.value = info.val.toFixed(2);
+        if (modalRange) modalRange.value = info.val.toFixed(2);
+
+        const formatted = formatBRL(info.val);
+        document.getElementById("tcInlineAmount").textContent = formatted;
+        document.getElementById("tcInlineDuration").textContent = info.duration;
+        document.getElementById("tcInlineTokens").textContent = `${info.tokensM} Milhões de Tokens Totais`;
+        document.getElementById("tcInlineEconomy").textContent = `Você economiza ~${formatBRL(info.savings)} (51%)`;
+
+        document.getElementById("tcModalAmount").textContent = formatted;
+        document.getElementById("tcModalSummary").textContent =
+          `${info.duration} • ${info.tokensM}M Tokens Totais • Economia de ~${formatBRL(info.savings)}`;
+
+        inlineChips.forEach((c) => c.classList.toggle("active", Math.abs(Number(c.dataset.val) - info.val) < 0.5));
+        modalChips.forEach((c) => c.classList.toggle("active", Math.abs(Number(c.dataset.val) - info.val) < 0.5));
+
+        const phone = localStorage.getItem("tc_lead_phone") || "";
+        const text = encodeURIComponent(
+          `Olá! Quero ativar o plano *${info.planName}* (${formatted} • ${info.tokensM}M Tokens Totais • ${info.duration}) no TomeClaude para usar no meu próprio Claude.${phone ? " Meu WhatsApp: " + phone : ""} Segue o comprovante do Pix!`
+        );
+        waBtn.href = `https://wa.me/5585991035373?text=${text}`;
+      }
+
+      async function saveLeadToSupabase(whatsapp, stage) {
+        const info = computePlanDetails(currentAmount);
+        try {
+          await fetch(`${SUPABASE_URL}/rest/v1/leads`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              apikey: SUPABASE_ANON_KEY,
+              Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+              Prefer: "return=minimal",
+            },
+            body: JSON.stringify({
+              whatsapp,
+              selected_amount_brl: Number(info.val.toFixed(2)),
+              selected_plan: `${info.planName} (${info.tokensM}M Tokens Totais)`,
+              stage,
+              source: window.location.hostname || "tomeclaude.vercel.app",
+            }),
+          });
+        } catch {
+          // Nao bloqueia o usuario caso haja falha de rede momentanea
+        }
+      }
+
+      inlineRange.addEventListener("input", (e) => syncUI(e.target.value));
+      modalRange.addEventListener("input", (e) => syncUI(e.target.value));
+      inlineChips.forEach((c) => c.addEventListener("click", () => syncUI(c.dataset.val)));
+      modalChips.forEach((c) => c.addEventListener("click", () => syncUI(c.dataset.val)));
 
       document.querySelectorAll(".js-open-pix").forEach((el) => {
         el.addEventListener("click", (e) => {
           e.preventDefault();
-          updateWaLink();
-          modal.classList.remove("hidden");
+          const phone = localStorage.getItem("tc_lead_phone");
+          if (!phone) {
+            leadModal.dataset.openPixAfter = "1";
+            leadModal.classList.remove("hidden");
+            leadInput.focus();
+            return;
+          }
+          syncUI(currentAmount);
+          saveLeadToSupabase(phone, "pix_opened");
+          pixModal.classList.remove("hidden");
         });
       });
 
-      packBtns.forEach((btn) => {
-        btn.addEventListener("click", () => {
-          packBtns.forEach((b) => b.classList.remove("active"));
-          btn.classList.add("active");
-          selectedPack = btn.dataset.pack;
-          selectedPrice = btn.dataset.price;
-          updateWaLink();
-        });
+      leadSubmit.addEventListener("click", async () => {
+        const digits = leadInput.value.replace(/\D/g, "");
+        if (digits.length < 10 || digits.length > 13) {
+          leadErr.textContent = "Digite um WhatsApp válido com DDD (ex.: 85991035373).";
+          return;
+        }
+        leadErr.textContent = "";
+        localStorage.setItem("tc_lead_phone", digits);
+        await saveLeadToSupabase(digits, "lead_captured");
+        leadModal.classList.add("hidden");
+        if (leadModal.dataset.openPixAfter === "1") {
+          leadModal.dataset.openPixAfter = "";
+          syncUI(currentAmount);
+          await saveLeadToSupabase(digits, "pix_opened");
+          pixModal.classList.remove("hidden");
+        }
       });
 
-      closeBtn.addEventListener("click", () => modal.classList.add("hidden"));
-      modal.addEventListener("click", (e) => {
-        if (e.target === modal) modal.classList.add("hidden");
+      waBtn.addEventListener("click", () => {
+        const phone = localStorage.getItem("tc_lead_phone");
+        if (phone) saveLeadToSupabase(phone, "pix_opened");
+      });
+
+      closeBtn.addEventListener("click", () => pixModal.classList.add("hidden"));
+      pixModal.addEventListener("click", (e) => {
+        if (e.target === pixModal) pixModal.classList.add("hidden");
       });
 
       copyBtn.addEventListener("click", async () => {
         try {
           await navigator.clipboard.writeText(pixKey);
-          copyMsg.textContent = "Copiado!";
+          copyMsg.textContent = "CNPJ copiado!";
         } catch {
           copyMsg.textContent = "Selecione e copie manualmente.";
         }
       });
 
-      updateWaLink();
+      syncUI(29.90);
+
+      // Solicita apenas o WhatsApp ao entrar no site (se ainda nao cadastrado)
+      if (!localStorage.getItem("tc_lead_phone")) {
+        setTimeout(() => {
+          leadModal.classList.remove("hidden");
+        }, 1200);
+      }
     })();
   </script>
 </body>
