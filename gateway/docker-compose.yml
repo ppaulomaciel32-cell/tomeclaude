@@ -1,0 +1,80 @@
+services:
+  new-api:
+    image: calciumion/new-api:latest
+    container_name: tomeclaude-new-api
+    restart: unless-stopped
+    environment:
+      - TZ=America/Sao_Paulo
+      - REDIS_CONN_STRING=redis://redis:6379
+      - SESSION_SECRET=${SESSION_SECRET}
+    volumes:
+      - ./data:/data
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - tomeclaude_net
+
+  tomeclaude-proxy:
+    image: node:20-alpine
+    container_name: tomeclaude-proxy
+    restart: unless-stopped
+    working_dir: /app
+    command: ["node", "src/proxy.js"]
+    environment:
+      - PROXY_PORT=4000
+      - NEW_API_URL=http://new-api:3000
+      - TOMECLAUDE_DOMAIN=${TOMECLAUDE_DOMAIN}
+      - TOMECLAUDE_ADMIN_SECRET=${TOMECLAUDE_ADMIN_SECRET}
+      - NEW_API_ADMIN_TOKEN=${NEW_API_ADMIN_TOKEN}
+      - SUPABASE_URL=${SUPABASE_URL}
+      - SUPABASE_SERVICE_ROLE_KEY=${SUPABASE_SERVICE_ROLE_KEY}
+      - UPSTREAM_COST_RATIO=${UPSTREAM_COST_RATIO:-0.13}
+    volumes:
+      - ./:/app:ro
+    depends_on:
+      - new-api
+    networks:
+      - tomeclaude_net
+
+  nginx:
+    image: nginx:alpine
+    container_name: tomeclaude-nginx
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3001:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - tomeclaude-proxy
+    networks:
+      - tomeclaude_net
+
+  redis:
+    image: redis:7-alpine
+    container_name: tomeclaude-redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    volumes:
+      - ./redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      - tomeclaude_net
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: tomeclaude-tunnel
+    restart: unless-stopped
+    command: tunnel --no-autoupdate --url http://nginx:80
+    depends_on:
+      - nginx
+    networks:
+      - tomeclaude_net
+
+networks:
+  tomeclaude_net:
+    driver: bridge
