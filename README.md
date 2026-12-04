@@ -1,13 +1,22 @@
 # TomeClaude — Plataforma de API Claude em Reais (Pix)
 
-Estrutura pronta para hospedar o site de vendas (Vercel / Cloudflare Pages / Serv00), banco PostgreSQL no **Supabase** e gateway **New API** em Docker.
+Estrutura pronta para operar 24/7 na nuvem (sem depender do PC ligado):
+- **Página de Vendas (`web/`):** hospedada 24/7 na **Vercel** (`https://tomeclaude.vercel.app/`).
+- **Banco de Dados (`supabase/schema.sql`):** hospedado 24/7 no **Supabase** (`leads`, `orders`, `api_clients`).
+- **Painel de Rating + Proxy White-Label (`gateway/` + `render.yaml`):** pronto para rodar 24/7 no **Render / Railway / Oracle Cloud / VPS** conectado ao PostgreSQL do Supabase (`SQL_DSN`).
 
-## Estrutura
-- `web/` — Página de vendas responsiva com calculadora de economia, pacotes Pix e envio direto para WhatsApp.
-- `supabase/schema.sql` — Tabelas de pedidos e controle de clientes para rodar no SQL Editor do Supabase.
-- `gateway/` — `docker-compose.yml` do New API + Redis + Cloudflare Tunnel (compatível com `SQL_DSN` do Supabase).
+## O que roda sem o PC ligado vs. o que precisa de nuvem
+| Componente | Onde está | Cai se o PC desligar? |
+| :--- | :--- | :--- |
+| Página de vendas + Esteira + Leads | Vercel + Supabase | **Não (24/7 na nuvem)** |
+| Painel New API + Proxy White-Label | Docker local (`localhost:3001`) | **Sim — até você subir na nuvem (`render.yaml` / VPS)** |
 
-## Deploy rápido
-1. **Frontend (`web/`):** conecte este repositório na **Vercel** ou **Cloudflare Pages** definindo o diretório raiz como `web` (deploy gratuito com HTTPS).
-2. **Banco de Dados:** cole `supabase/schema.sql` no SQL Editor do seu projeto Supabase e (opcional) use a Connection String no `SQL_DSN` do `gateway/.env`.
-3. **Gateway:** copie `gateway/.env.example` para `gateway/.env`, preencha `SESSION_SECRET` e rode `docker compose up -d` dentro de `gateway/`.
+## Subir o Painel 24/7 na Nuvem (Render / Railway / VPS)
+1. **Render (Blueprint automático):** conecte este repositório no Render (`New → Blueprint`), aponte para `render.yaml` e cole o `SQL_DSN` do seu Supabase (`Settings → Database → Connection string`).
+2. **VPS Ubuntu / Oracle Cloud Always Free:** copie `gateway/.env.example` para `gateway/.env`, preencha `SESSION_SECRET` e `SQL_DSN`, e rode `docker compose up -d` dentro de `gateway/`.
+
+## Testes do Proxy White-Label & Rating
+```bash
+cd gateway
+node test/validate.js
+```

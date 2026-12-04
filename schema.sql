@@ -1,5 +1,30 @@
 -- Execute este SQL no SQL Editor do seu projeto Supabase
--- Cria as tabelas de pedidos Pix e controle de clientes do TomeClaude
+-- Cria as tabelas de leads (rastreamento), pedidos Pix e controle de clientes do TomeClaude
+
+create table if not exists public.leads (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  whatsapp text not null,
+  selected_amount_brl numeric(10, 2) default 29.90,
+  selected_plan text default '3 Horas / Diária Express',
+  stage text not null default 'lead_captured' check (stage in ('lead_captured', 'pix_opened', 'paid')),
+  source text default 'tomeclaude.vercel.app'
+);
+
+alter table public.leads enable row level security;
+
+grant usage on schema public to anon;
+grant insert on table public.leads to anon;
+
+create policy "Allow anon insert leads"
+  on public.leads for insert
+  to anon
+  with check (true);
+
+create policy "Service role full access leads"
+  on public.leads for all
+  using (auth.role() = 'service_role')
+  with check (auth.role() = 'service_role');
 
 create table if not exists public.orders (
   id uuid primary key default gen_random_uuid(),
@@ -26,7 +51,6 @@ create table if not exists public.api_clients (
 alter table public.orders enable row level security;
 alter table public.api_clients enable row level security;
 
--- Política restrita: apenas service_role (backend/admin) lê ou escreve pedidos e clientes
 create policy "Service role full access orders"
   on public.orders for all
   using (auth.role() = 'service_role')

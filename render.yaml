@@ -1,0 +1,39 @@
+services:
+  - type: web
+    name: tomeclaude-panel
+    runtime: image
+    image:
+      url: docker.io/calciumion/new-api:latest
+    plan: starter
+    envVars:
+      - key: TZ
+        value: America/Sao_Paulo
+      - key: PORT
+        value: "3000"
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: SQL_DSN
+        sync: false # Cole aqui a Connection String PostgreSQL do seu Supabase (Settings -> Database)
+
+  - type: web
+    name: tomeclaude-gateway
+    runtime: docker
+    dockerfilePath: ./gateway/Dockerfile
+    dockerContext: ./gateway
+    plan: starter
+    healthCheckPath: /health
+    envVars:
+      - key: PROXY_PORT
+        value: "4000"
+      - key: NEW_API_URL
+        sync: false # URL interna ou publica do servico tomeclaude-panel
+      - key: TOMECLAUDE_DOMAIN
+        sync: false # Ex: https://tomeclaude-gateway.onrender.com
+      - key: TOMECLAUDE_ADMIN_SECRET
+        generateValue: true
+      - key: UPSTREAM_COST_RATIO
+        value: "0.13"
+      - key: SUPABASE_URL
+        value: https://wdizcfjaorcmnrhgtyno.supabase.co
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
